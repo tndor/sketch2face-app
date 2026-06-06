@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Frontend
+node_modules/
+dist/
+
+# Runtime-generated query previews
+backend/assets/runtime/queries/*
+!backend/assets/runtime/queries/.gitkeep
