@@ -11,3 +11,4 @@ dist/
 # Runtime-generated query previews
 backend/assets/runtime/queries/*
 !backend/assets/runtime/queries/.gitkeep
+backend/assets/models/*.pt
