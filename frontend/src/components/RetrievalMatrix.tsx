@@ -5,10 +5,9 @@ type Props = {
   error: string;
   result: RetrieveResponse | null;
   onSelect: (candidate: Candidate) => void;
-  onPreview: (candidate: Candidate) => void;
 };
 
-export function RetrievalMatrix({ status, error, result, onSelect, onPreview }: Props) {
+export function RetrievalMatrix({ status, error, result, onSelect }: Props) {
   const skeletons = Array.from({ length: 8 }, (_, index) => index);
 
   return (
@@ -31,10 +30,7 @@ export function RetrievalMatrix({ status, error, result, onSelect, onPreview }: 
             className="candidate-card"
             style={{ animationDelay: `${index * 90}ms` }}
             key={candidate.candidate_id}
-            onClick={() => {
-              onSelect(candidate);
-              onPreview(candidate);
-            }}
+            onClick={() => onSelect(candidate)}
           >
             <span className="rank">#{candidate.rank}</span>
             <img src={candidate.image_url} alt={`Candidate ${candidate.candidate_id}`} />

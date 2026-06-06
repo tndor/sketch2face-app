@@ -6,12 +6,6 @@ export type GalleryInfo = {
   ready: boolean;
 };
 
-export type SampleSketch = {
-  id: string;
-  image_url: string;
-  source_filename: string;
-};
-
 export type Candidate = {
   rank: number;
   candidate_id: string;

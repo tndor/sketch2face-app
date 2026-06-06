@@ -1,17 +1,29 @@
 import { Database, Upload } from 'lucide-react';
-import type { GalleryInfo, SampleSketch } from '../types';
+import type { GalleryInfo } from '../types';
 
 type Props = {
   galleries: GalleryInfo[];
   gallery: string;
-  samples: SampleSketch[];
   originalPreview: string;
   activeMetric?: string;
+  canAnalyze: boolean;
+  isAnalyzing: boolean;
   onGalleryChange: (id: string) => void;
   onFile: (file: File) => void;
+  onAnalyze: () => void;
 };
 
-export function IntakePanel({ galleries, gallery, samples, originalPreview, activeMetric, onGalleryChange, onFile }: Props) {
+export function IntakePanel({
+  galleries,
+  gallery,
+  originalPreview,
+  activeMetric,
+  canAnalyze,
+  isAnalyzing,
+  onGalleryChange,
+  onFile,
+  onAnalyze,
+}: Props) {
   return (
     <section className="intake-panel">
       <div className="brand-block">
@@ -39,16 +51,9 @@ export function IntakePanel({ galleries, gallery, samples, originalPreview, acti
         <Upload size={20} />
         <span>Upload Query Sketch</span>
       </label>
-      <div className="sample-grid">
-        {samples.slice(0, 6).map((sample) => (
-          <button key={sample.id} onClick={async () => {
-            const blob = await fetch(sample.image_url).then((response) => response.blob());
-            onFile(new File([blob], `${sample.id}.png`, { type: 'image/png' }));
-          }}>
-            <img src={sample.image_url} alt={`Sample ${sample.id}`} />
-          </button>
-        ))}
-      </div>
+      <button className="analyze-button" disabled={!canAnalyze} onClick={onAnalyze}>
+        {isAnalyzing ? 'Analyzing Query' : 'Analyze Query'}
+      </button>
       {originalPreview && (
         <figure className="query-frame">
           <img className="query-preview" src={originalPreview} alt="Original query sketch" />
