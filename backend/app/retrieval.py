@@ -50,13 +50,15 @@ def retrieve(
     for rank, (score, idx_tensor) in enumerate(zip(values.tolist(), indices.tolist()), start=1):
         row = cache.gallery_df.iloc[int(idx_tensor)]
         photo_path = Path(row["photo_path"])
+        source_photo = Path(str(row.get("source_photo_path", "")))
+        source_filename = source_photo.name if source_photo.name else photo_path.name
         candidates.append(
             {
                 "rank": rank,
                 "candidate_id": str(row["id"]),
                 "visual_similarity": float(score),
-                "image_url": f"/api/assets/{gallery_id}/gallery/{photo_path.name}",
-                "source_filename": Path(row.get("source_photo_path", photo_path.name)).name,
+                "image_url": f"/api/source-photos/{gallery_id}/{source_filename}",
+                "source_filename": source_filename,
             }
         )
 

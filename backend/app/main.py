@@ -5,7 +5,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from .config import DEFAULT_GALLERY_ID, GALLERIES, RUNTIME_QUERY_DIR, get_device, validate_asset_layout
-from .gallery import build_gallery_caches, safe_asset_path
+from .gallery import build_gallery_caches, safe_asset_path, safe_source_photo_path
 from .models import load_resnet18_model
 from .retrieval import retrieve
 
@@ -83,6 +83,17 @@ def assets(gallery: str, kind: str, filename: str):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not path.exists():
         raise HTTPException(status_code=404, detail="Asset not found")
+    return FileResponse(path)
+
+
+@app.get("/api/source-photos/{gallery}/{filename}")
+def source_photo(gallery: str, filename: str):
+    try:
+        path = safe_source_photo_path(gallery, filename)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Source photo not found")
     return FileResponse(path)
 
 

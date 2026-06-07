@@ -59,3 +59,16 @@ def safe_asset_path(gallery_id: str, kind: str, filename: str) -> Path:
     if resolved_base not in candidate.parents and candidate != resolved_base:
         raise ValueError("Unsafe asset path")
     return candidate
+
+
+def safe_source_photo_path(gallery_id: str, filename: str) -> Path:
+    if gallery_id not in GALLERIES:
+        raise ValueError("Unsupported gallery id")
+    if Path(filename).name != filename:
+        raise ValueError("Unsafe source photo path")
+    gallery_df, _ = load_gallery_tables(GALLERIES[gallery_id])
+    for source in gallery_df.get("source_photo_path", []):
+        source_path = Path(str(source))
+        if source_path.name == filename:
+            return source_path.resolve()
+    raise ValueError("Unsupported source photo")
