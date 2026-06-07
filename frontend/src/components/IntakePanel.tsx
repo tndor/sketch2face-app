@@ -8,9 +8,11 @@ type Props = {
   activeMetric?: string;
   canAnalyze: boolean;
   isAnalyzing: boolean;
+  loadingAnimationEnabled: boolean;
   onGalleryChange: (id: string) => void;
   onFile: (file: File) => void;
   onAnalyze: () => void;
+  onLoadingAnimationChange: (enabled: boolean) => void;
 };
 
 export function IntakePanel({
@@ -20,9 +22,11 @@ export function IntakePanel({
   activeMetric,
   canAnalyze,
   isAnalyzing,
+  loadingAnimationEnabled,
   onGalleryChange,
   onFile,
   onAnalyze,
+  onLoadingAnimationChange,
 }: Props) {
   return (
     <section className="intake-panel">
@@ -54,6 +58,18 @@ export function IntakePanel({
       <button className="analyze-button" disabled={!canAnalyze} onClick={onAnalyze}>
         {isAnalyzing ? 'Analyzing Query' : 'Analyze Query'}
       </button>
+      <label className="animation-toggle">
+        <input
+          type="checkbox"
+          checked={loadingAnimationEnabled}
+          disabled={isAnalyzing}
+          onChange={(event) => onLoadingAnimationChange(event.target.checked)}
+        />
+        <span className="toggle-track" aria-hidden="true">
+          <span className="toggle-thumb" />
+        </span>
+        <span>Loading animation</span>
+      </label>
       {originalPreview && (
         <figure className="query-frame">
           <img className="query-preview" src={originalPreview} alt="Original query sketch" />

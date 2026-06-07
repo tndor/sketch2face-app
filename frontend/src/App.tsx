@@ -17,6 +17,7 @@ export function App() {
   const [result, setResult] = useState<RetrieveResponse | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
   const [showAnalysisOverlay, setShowAnalysisOverlay] = useState(false);
+  const [loadingAnimationEnabled, setLoadingAnimationEnabled] = useState(true);
   const [status, setStatus] = useState<'idle' | 'loading' | 'complete' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -38,15 +39,15 @@ export function App() {
       return;
     }
     setStatus('loading');
-    setShowAnalysisOverlay(true);
+    setShowAnalysisOverlay(loadingAnimationEnabled);
     setError('');
     setResult(null);
     setSelectedCandidate(null);
     try {
-      const [response] = await Promise.all([
+      const response = loadingAnimationEnabled ? (await Promise.all([
         retrieveSketch(selectedFile, gallery, 8),
         new Promise((resolve) => window.setTimeout(resolve, ANALYSIS_DURATION_MS)),
-      ]);
+      ]))[0] : await retrieveSketch(selectedFile, gallery, 8);
       setResult(response);
       setSelectedCandidate(response.candidates[0] ?? null);
       setStatus('complete');
@@ -76,9 +77,11 @@ export function App() {
         activeMetric={activeGallery?.metric_summary}
         canAnalyze={Boolean(selectedFile) && status !== 'loading'}
         isAnalyzing={status === 'loading'}
+        loadingAnimationEnabled={loadingAnimationEnabled}
         onGalleryChange={setGallery}
         onFile={handleFile}
         onAnalyze={runRetrieval}
+        onLoadingAnimationChange={setLoadingAnimationEnabled}
       />
       <RetrievalMatrix
         status={status}
@@ -88,7 +91,7 @@ export function App() {
       />
       <DossierPanel candidate={selectedCandidate} result={result} />
       <Timeline result={result} status={status} />
-      {showAnalysisOverlay && <AnalysisOverlay />}
+      {loadingAnimationEnabled && showAnalysisOverlay && <AnalysisOverlay />}
     </main>
   );
 }
