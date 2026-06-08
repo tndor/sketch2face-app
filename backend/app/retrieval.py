@@ -57,7 +57,7 @@ def retrieve(
                 "rank": rank,
                 "candidate_id": str(row["id"]),
                 "visual_similarity": float(score),
-                "image_url": f"/api/source-photos/{gallery_id}/{source_filename}",
+                "image_url": f"/api/assets/{gallery_id}/gallery/{photo_path.name}",
                 "source_filename": source_filename,
             }
         )
