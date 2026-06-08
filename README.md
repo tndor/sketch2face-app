@@ -1,90 +1,102 @@
 # Sketch2Face Nexus
 
-Local academic demo for sketch-to-face visual similarity retrieval.
+Academic demo app for sketch-to-face visual similarity retrieval.
 
-## Model
+The app runs a React frontend and a FastAPI backend. The backend embeds a query sketch and FEI gallery photos with a fine-tuned ResNet18 model, then ranks gallery candidates by cosine similarity.
 
-The backend uses the fine-tuned multi-dataset standardized ResNet18 checkpoint:
+This is a research/demo tool only. It returns visual similarity candidates for human review; it does not confirm identity.
 
-`backend/assets/models/best_multidataset_standardized_resnet18.pt`
+## Requirements
 
-The model produces normalized 128-dimensional ResNet18 projection outputs. Retrieval ranks FEI gallery photos by cosine similarity between the uploaded sketch output and cached gallery photo outputs.
+- Docker
+- Docker Compose
+- The model checkpoint:
 
-## Run Backend
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python3 -m uvicorn app.main:app --reload --port 8000
+```text
+best_multidataset_standardized_resnet18.pt
 ```
 
-Health check:
+The FEI demo galleries are included in this repository under `backend/assets/galleries`.
 
-```bash
-curl http://127.0.0.1:8000/api/health
+## Model Weights
+
+The trained model weights are not meant to be redistributed casually.
+
+To get the checkpoint, either:
+
+1. Contact me for `best_multidataset_standardized_resnet18.pt`.
+2. Run the separate `sketch2face-model` repository and train/export the model yourself.
+
+The app expects the checkpoint to be available as:
+
+```text
+best_multidataset_standardized_resnet18.pt
 ```
 
-## Run Frontend
+inside the model directory mounted into the backend container.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## Run With Docker
 
-Open:
-
-`http://127.0.0.1:5173`
-
-## Demo Flow
-
-1. Use the default FEI Controlled Orientation-13 gallery.
-2. Select a sample sketch or upload a sketch image.
-3. Review the ranked candidates under Visual Similarity.
-4. Switch to FEI Centralized Mixed Pose to compare pose sensitivity.
-
-## Ethics
-
-This app is for Academic demonstration only. It does not confirm identity. Results must be interpreted as visual similarity candidates requiring Human Review.
-
-## Homelab Docker Deployment
-
-The Docker deployment keeps the large checkpoint outside Git and outside the Docker images. The repository contains both FEI galleries under `backend/assets/galleries`, and the server stores the model in a separate host folder mounted into the backend container.
-
-On your homelab server:
+1. Create a model directory on the machine that will run Docker:
 
 ```bash
 sudo mkdir -p /srv/sketch2face/models
 ```
 
-From your development machine, copy the checkpoint to the server:
+2. Put the checkpoint in that directory:
 
 ```bash
-scp backend/assets/models/best_multidataset_standardized_resnet18.pt your-user@your-server:/srv/sketch2face/models/
+sudo cp best_multidataset_standardized_resnet18.pt /srv/sketch2face/models/
 ```
 
-On your homelab server, clone and start the app:
+Expected path:
+
+```text
+/srv/sketch2face/models/best_multidataset_standardized_resnet18.pt
+```
+
+3. Create the local environment file:
 
 ```bash
-git clone your-repository-url sketch2face-app
-cd sketch2face-app
 cp .env.example .env
+```
+
+Default `.env`:
+
+```env
+SKETCH2FACE_MODEL_DIR=/srv/sketch2face/models
+SKETCH2FACE_PORT=8080
+```
+
+4. Build and start the app:
+
+```bash
+docker compose up --build
+```
+
+For detached mode:
+
+```bash
 docker compose up --build -d
 ```
 
-Open:
+5. Open the app:
 
-`http://your-server:8080`
-
-Verify the backend sees the mounted model and both galleries:
-
-```bash
-curl http://your-server:8080/api/health
+```text
+http://localhost:8080
 ```
 
-Expected health response highlights:
+If you changed `SKETCH2FACE_PORT`, use that port instead.
+
+## Verify The Backend
+
+The frontend container proxies `/api` to the backend, so check health through the public app port:
+
+```bash
+curl http://localhost:8080/api/health
+```
+
+Expected highlights:
 
 ```json
 {
@@ -98,16 +110,100 @@ Expected health response highlights:
 }
 ```
 
-If the server should use a different model folder or web port, edit `.env`:
+If `model_ready` is false or the status is not ready, check that the checkpoint exists in `SKETCH2FACE_MODEL_DIR` and has the exact filename above.
 
-```env
-SKETCH2FACE_MODEL_DIR=/srv/sketch2face/models
-SKETCH2FACE_PORT=8080
+## Demo Flow
+
+1. Use the default `FEI Controlled Orientation-13` gallery.
+2. Select a sample sketch or upload your own sketch.
+3. Run retrieval and review the ranked visual-similarity candidates.
+4. Switch to `FEI Centralized Mixed Pose` to show how pose variation makes retrieval harder.
+
+## Stop Or Update
+
+Stop the containers:
+
+```bash
+docker compose down
 ```
 
-To update after pulling new code:
+Update after pulling new code:
 
 ```bash
 git pull
 docker compose up --build -d
+```
+
+View logs:
+
+```bash
+docker compose logs -f
+```
+
+## Troubleshooting
+
+### Missing model checkpoint
+
+The backend expects:
+
+```text
+/app/assets/models/best_multidataset_standardized_resnet18.pt
+```
+
+inside the container. Docker Compose maps this from:
+
+```text
+${SKETCH2FACE_MODEL_DIR}/best_multidataset_standardized_resnet18.pt
+```
+
+on the host.
+
+### Port already in use
+
+Edit `.env`:
+
+```env
+SKETCH2FACE_PORT=8081
+```
+
+Then restart:
+
+```bash
+docker compose up --build -d
+```
+
+### Permission issues with the model file
+
+Make sure Docker can read the checkpoint:
+
+```bash
+sudo chmod 644 /srv/sketch2face/models/best_multidataset_standardized_resnet18.pt
+```
+
+## Local Development Without Docker
+
+Docker is the recommended way to run the product demo. For development, you can still run the backend and frontend separately.
+
+Backend:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 -m uvicorn app.main:app --reload --port 8000
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:5173
 ```
