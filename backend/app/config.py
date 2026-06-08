@@ -58,4 +58,6 @@ def validate_asset_layout() -> list[str]:
             errors.append(f"Missing gallery image folder: {gallery.path / 'gallery'}")
         if not (gallery.path / "queries").exists():
             errors.append(f"Missing sample query folder: {gallery.path / 'queries'}")
+        if not (gallery.path / "source_photos").exists():
+            errors.append(f"Missing source photo folder: {gallery.path / 'source_photos'}")
     return errors

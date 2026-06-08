@@ -66,9 +66,15 @@ def safe_source_photo_path(gallery_id: str, filename: str) -> Path:
         raise ValueError("Unsupported gallery id")
     if Path(filename).name != filename:
         raise ValueError("Unsafe source photo path")
-    gallery_df, _ = load_gallery_tables(GALLERIES[gallery_id])
+    gallery = GALLERIES[gallery_id]
+    gallery_df, _ = load_gallery_tables(gallery)
     for source in gallery_df.get("source_photo_path", []):
         source_path = Path(str(source))
         if source_path.name == filename:
-            return source_path.resolve()
+            bundled_path = gallery.path / "source_photos" / filename
+            if bundled_path.exists():
+                return bundled_path
+            if source_path.exists():
+                return source_path.resolve()
+            raise ValueError("Source photo not available")
     raise ValueError("Unsupported source photo")

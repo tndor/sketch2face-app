@@ -6,7 +6,7 @@ import torch
 from PIL import Image
 
 from app.config import GALLERIES
-from app.gallery import GalleryCache
+from app.gallery import GalleryCache, safe_source_photo_path
 from app.retrieval import retrieve
 
 
@@ -22,7 +22,7 @@ def make_upload() -> bytes:
     return buffer.getvalue()
 
 
-def test_retrieval_returns_bundled_gallery_asset_url_for_result_display():
+def test_retrieval_returns_original_photo_url_for_result_display():
     cache = GalleryCache(
         config=GALLERIES["fei_controlled_orientation_13"],
         gallery_df=pd.DataFrame(
@@ -48,5 +48,11 @@ def test_retrieval_returns_bundled_gallery_asset_url_for_result_display():
     )
 
     candidate = result["candidates"][0]
-    assert candidate["image_url"] == "/api/assets/fei_controlled_orientation_13/gallery/fei_027.png"
+    assert candidate["image_url"] == "/api/source-photos/fei_controlled_orientation_13/27-13.jpg"
     assert Path(candidate["source_filename"]).name == "27-13.jpg"
+
+
+def test_source_photo_path_prefers_bundled_original_photo():
+    path = safe_source_photo_path("fei_controlled_orientation_13", "27-13.jpg")
+
+    assert path == GALLERIES["fei_controlled_orientation_13"].path / "source_photos" / "27-13.jpg"
