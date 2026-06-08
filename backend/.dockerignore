@@ -1,0 +1,7 @@
+.venv
+__pycache__
+.pytest_cache
+tests
+assets/models/*.pt
+assets/runtime/queries/*
+!assets/runtime/queries/.gitkeep
