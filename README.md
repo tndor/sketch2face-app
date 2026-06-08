@@ -48,3 +48,66 @@ Open:
 ## Ethics
 
 This app is for Academic demonstration only. It does not confirm identity. Results must be interpreted as visual similarity candidates requiring Human Review.
+
+## Homelab Docker Deployment
+
+The Docker deployment keeps the large checkpoint outside Git and outside the Docker images. The repository contains both FEI galleries under `backend/assets/galleries`, and the server stores the model in a separate host folder mounted into the backend container.
+
+On your homelab server:
+
+```bash
+sudo mkdir -p /srv/sketch2face/models
+```
+
+From your development machine, copy the checkpoint to the server:
+
+```bash
+scp backend/assets/models/best_multidataset_standardized_resnet18.pt your-user@your-server:/srv/sketch2face/models/
+```
+
+On your homelab server, clone and start the app:
+
+```bash
+git clone your-repository-url sketch2face-app
+cd sketch2face-app
+cp .env.example .env
+docker compose up --build -d
+```
+
+Open:
+
+`http://your-server:8080`
+
+Verify the backend sees the mounted model and both galleries:
+
+```bash
+curl http://your-server:8080/api/health
+```
+
+Expected health response highlights:
+
+```json
+{
+  "status": "ready",
+  "model_ready": true,
+  "loaded_gallery_count": 2,
+  "galleries": [
+    "fei_controlled_orientation_13",
+    "fei_centralized"
+  ]
+}
+```
+
+If the server should use a different model folder or web port, edit `.env`:
+
+```env
+SKETCH2FACE_MODEL_DIR=/srv/sketch2face/models
+SKETCH2FACE_PORT=8080
+```
+
+To update after pulling new code:
+
+```bash
+git pull
+docker compose up --build -d
+```
